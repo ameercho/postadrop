@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Truck, Clock, Shield, Phone, Mail, MapPin, Package, FileText, Users } from "lucide-react";
 import heroImage from "@/assets/hero-image.jpg";
+import { PriceQuoteForm } from "@/components/PriceQuoteForm";
 
 const Index = () => {
   return (
@@ -190,46 +191,7 @@ const Index = () => {
                 </div>
               </div>
               
-              <Card className="shadow-elegant">
-                <CardHeader>
-                  <CardTitle className="text-2xl">Get a Quote</CardTitle>
-                  <CardDescription>Fill out the form and we'll get back to you within hours</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium mb-1">Pickup Location</label>
-                      <select className="w-full p-3 border border-input rounded-md bg-background">
-                        <option>Dubai</option>
-                        <option>Abu Dhabi</option>
-                        <option>Sharjah</option>
-                        <option>Other</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium mb-1">Delivery Location</label>
-                      <select className="w-full p-3 border border-input rounded-md bg-background">
-                        <option>Dubai</option>
-                        <option>Abu Dhabi</option>
-                        <option>Sharjah</option>
-                        <option>Other</option>
-                      </select>
-                    </div>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-1">Service Type</label>
-                    <select className="w-full p-3 border border-input rounded-md bg-background">
-                      <option>Same Day Delivery</option>
-                      <option>Next Day Delivery</option>
-                      <option>Express (2-4 hours)</option>
-                      <option>Standard</option>
-                    </select>
-                  </div>
-                  <Button variant="hero" size="lg" className="w-full">
-                    Get Quote & Book Now
-                  </Button>
-                </CardContent>
-              </Card>
+              <PriceQuoteForm />
             </div>
           </div>
         </div>
