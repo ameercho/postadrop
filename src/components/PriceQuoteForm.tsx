@@ -8,25 +8,19 @@ const uaeCities = [
   "Dubai", "Abu Dhabi", "Sharjah", "Ajman", "Fujairah", "Ras Al Khaimah", "Umm Al Quwain"
 ];
 
-const destinationCountries = {
-  "Pakistan": ["Karachi", "Lahore", "Islamabad", "Faisalabad", "Rawalpindi", "Peshawar", "Multan"],
-  "India": ["Mumbai", "Delhi", "Bangalore", "Chennai", "Kolkata", "Hyderabad", "Pune", "Ahmedabad"]
-};
 
 export const PriceQuoteForm = () => {
   const [fromCity, setFromCity] = useState("");
   const [toCountry, setToCountry] = useState("");
-  const [toCity, setToCity] = useState("");
-  const [serviceType, setServiceType] = useState("");
   const navigate = useNavigate();
 
   const handleGetPrice = () => {
-    if (fromCity && toCountry && toCity && serviceType) {
-      navigate("/pricing", {
+    if (fromCity && toCountry) {
+      const countryPath = toCountry.toLowerCase();
+      navigate(`/pricing/${countryPath}`, {
         state: {
           from: fromCity,
-          to: `${toCity}, ${toCountry}`,
-          service: serviceType
+          country: toCountry
         }
       });
     }
@@ -60,10 +54,7 @@ export const PriceQuoteForm = () => {
           
           <div>
             <label className="block text-sm font-medium mb-2">To (Country)</label>
-            <Select value={toCountry} onValueChange={(value) => {
-              setToCountry(value);
-              setToCity("");
-            }}>
+            <Select value={toCountry} onValueChange={setToCountry}>
               <SelectTrigger>
                 <SelectValue placeholder="Select destination country" />
               </SelectTrigger>
@@ -75,44 +66,12 @@ export const PriceQuoteForm = () => {
           </div>
         </div>
 
-        {toCountry && (
-          <div>
-            <label className="block text-sm font-medium mb-2">To (City)</label>
-            <Select value={toCity} onValueChange={setToCity}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select destination city" />
-              </SelectTrigger>
-              <SelectContent>
-                {destinationCountries[toCountry as keyof typeof destinationCountries]?.map((city) => (
-                  <SelectItem key={city} value={city}>
-                    {city}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        )}
-
-        <div>
-          <label className="block text-sm font-medium mb-2">Service Type</label>
-          <Select value={serviceType} onValueChange={setServiceType}>
-            <SelectTrigger>
-              <SelectValue placeholder="Select service type" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="express">Express (3-5 days)</SelectItem>
-              <SelectItem value="standard">Standard (7-10 days)</SelectItem>
-              <SelectItem value="economy">Economy (10-15 days)</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
         <Button 
           variant="hero" 
           size="lg" 
           className="w-full"
           onClick={handleGetPrice}
-          disabled={!fromCity || !toCountry || !toCity || !serviceType}
+          disabled={!fromCity || !toCountry}
         >
           Get Price Quote
         </Button>

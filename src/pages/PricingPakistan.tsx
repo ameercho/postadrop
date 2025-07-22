@@ -1,0 +1,235 @@
+import { useState } from "react";
+import { useLocation, useParams } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Package, Phone, Mail } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+
+const PricingPakistan = () => {
+  const { country } = useParams();
+  const location = useLocation();
+  const { toast } = useToast();
+  const { from } = location.state || {};
+  
+  const [showBookingForm, setShowBookingForm] = useState(false);
+  const [bookingData, setBookingData] = useState({
+    senderName: "",
+    senderPhone: "",
+    pickupAddress: "",
+    receiverName: "",
+    receiverPhone: "",
+    deliveryAddress: "",
+    notes: ""
+  });
+
+  const countryName = country?.charAt(0).toUpperCase() + country?.slice(1);
+  
+  const priceData = {
+    pakistan: {
+      express: { price: 150, days: "3-5 business days" },
+      standard: { price: 85, days: "7-10 business days" },
+      economy: { price: 45, days: "10-15 business days" }
+    },
+    india: {
+      express: { price: 120, days: "3-5 business days" },
+      standard: { price: 75, days: "7-10 business days" },
+      economy: { price: 35, days: "10-15 business days" }
+    }
+  };
+
+  const prices = priceData[country as keyof typeof priceData] || priceData.pakistan;
+
+  const handleBookOrder = () => {
+    console.log("Booking Order:", {
+      from,
+      to: countryName,
+      ...bookingData
+    });
+    
+    toast({
+      title: "Order Booked Successfully!",
+      description: "We'll contact you within 2 hours to confirm pickup details.",
+    });
+    
+    setShowBookingForm(false);
+    setBookingData({
+      senderName: "",
+      senderPhone: "",
+      pickupAddress: "",
+      receiverName: "",
+      receiverPhone: "",
+      deliveryAddress: "",
+      notes: ""
+    });
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="bg-gradient-subtle backdrop-blur-sm border-b">
+        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
+          <div className="flex items-center space-x-2">
+            <Package className="h-8 w-8 text-primary" />
+            <span className="text-2xl font-bold text-primary">PostaDrop</span>
+          </div>
+          <Button variant="outline" onClick={() => window.history.back()}>
+            Back to Home
+          </Button>
+        </div>
+      </header>
+
+      <div className="container mx-auto px-4 py-12">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center mb-8">
+            <h1 className="text-4xl font-bold text-foreground mb-4">
+              Document Shipping to {countryName}
+            </h1>
+            <p className="text-xl text-muted-foreground">
+              From {from} to {countryName}
+            </p>
+          </div>
+
+          {!showBookingForm ? (
+            <>
+              {/* Pricing Options */}
+              <div className="grid md:grid-cols-3 gap-6 mb-8">
+                {Object.entries(prices).map(([service, details]) => (
+                  <Card key={service} className="shadow-elegant hover:shadow-glow transition-all">
+                    <CardHeader className="text-center">
+                      <CardTitle className="text-xl capitalize">{service}</CardTitle>
+                      <CardDescription>{details.days}</CardDescription>
+                    </CardHeader>
+                    <CardContent className="text-center">
+                      <div className="text-3xl font-bold text-primary mb-4">
+                        AED {details.price}
+                      </div>
+                      <Button 
+                        variant="hero" 
+                        className="w-full"
+                        onClick={() => setShowBookingForm(true)}
+                      >
+                        Select {service.charAt(0).toUpperCase() + service.slice(1)}
+                      </Button>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+
+              {/* Contact Options */}
+              <div className="grid md:grid-cols-2 gap-6">
+                <Card className="shadow-elegant">
+                  <CardHeader className="text-center">
+                    <Phone className="h-12 w-12 mx-auto text-primary mb-4" />
+                    <CardTitle>Call to Book</CardTitle>
+                  </CardHeader>
+                  <CardContent className="text-center">
+                    <p className="text-muted-foreground mb-4">
+                      Speak with our experts for immediate booking
+                    </p>
+                    <Button variant="outline" size="lg">
+                      +971 4 XXX XXXX
+                    </Button>
+                  </CardContent>
+                </Card>
+
+                <Card className="shadow-elegant">
+                  <CardHeader className="text-center">
+                    <Mail className="h-12 w-12 mx-auto text-primary mb-4" />
+                    <CardTitle>Email Us</CardTitle>
+                  </CardHeader>
+                  <CardContent className="text-center">
+                    <p className="text-muted-foreground mb-4">
+                      Send us your requirements via email
+                    </p>
+                    <Button variant="outline" size="lg">
+                      info@postadrop.ae
+                    </Button>
+                  </CardContent>
+                </Card>
+              </div>
+            </>
+          ) : (
+            // Booking Form
+            <Card className="shadow-elegant">
+              <CardHeader>
+                <CardTitle className="text-2xl">Book Your Order</CardTitle>
+                <CardDescription>
+                  Fill in the details below and we'll handle the rest
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="grid md:grid-cols-2 gap-6">
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-semibold">Sender Details</h3>
+                    <Input
+                      placeholder="Sender Name"
+                      value={bookingData.senderName}
+                      onChange={(e) => setBookingData({...bookingData, senderName: e.target.value})}
+                    />
+                    <Input
+                      placeholder="Sender Phone"
+                      value={bookingData.senderPhone}
+                      onChange={(e) => setBookingData({...bookingData, senderPhone: e.target.value})}
+                    />
+                    <Textarea
+                      placeholder="Pickup Address"
+                      value={bookingData.pickupAddress}
+                      onChange={(e) => setBookingData({...bookingData, pickupAddress: e.target.value})}
+                    />
+                  </div>
+
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-semibold">Receiver Details</h3>
+                    <Input
+                      placeholder="Receiver Name"
+                      value={bookingData.receiverName}
+                      onChange={(e) => setBookingData({...bookingData, receiverName: e.target.value})}
+                    />
+                    <Input
+                      placeholder="Receiver Phone"
+                      value={bookingData.receiverPhone}
+                      onChange={(e) => setBookingData({...bookingData, receiverPhone: e.target.value})}
+                    />
+                    <Textarea
+                      placeholder="Delivery Address"
+                      value={bookingData.deliveryAddress}
+                      onChange={(e) => setBookingData({...bookingData, deliveryAddress: e.target.value})}
+                    />
+                  </div>
+                </div>
+
+                <Textarea
+                  placeholder="Additional Notes (Optional)"
+                  value={bookingData.notes}
+                  onChange={(e) => setBookingData({...bookingData, notes: e.target.value})}
+                />
+
+                <div className="flex gap-4">
+                  <Button 
+                    variant="outline" 
+                    onClick={() => setShowBookingForm(false)}
+                    className="flex-1"
+                  >
+                    Back to Pricing
+                  </Button>
+                  <Button 
+                    variant="hero" 
+                    onClick={handleBookOrder}
+                    className="flex-1"
+                    disabled={!bookingData.senderName || !bookingData.senderPhone || !bookingData.pickupAddress || !bookingData.receiverName || !bookingData.deliveryAddress}
+                  >
+                    Book Order
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default PricingPakistan;

@@ -33,24 +33,34 @@ const Index = () => {
             backgroundPosition: 'center',
           }}
         />
-        <div className="relative z-10 container mx-auto px-4 py-24 text-center text-white">
-          <h1 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">
-            Fast & Secure Document <br />
-            <span className="text-secondary-glow">Courier Service</span> in UAE
-          </h1>
-          <p className="text-xl md:text-2xl mb-8 max-w-3xl mx-auto text-gray-200">
-            Professional document delivery across UAE. Same-day delivery, secure handling, 
-            and real-time tracking for your important documents.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button variant="hero" size="lg" className="text-lg px-8 py-4">
-              <Truck className="mr-2 h-5 w-5" />
-              Book Delivery Now
-            </Button>
-            <Button variant="outline" size="lg" className="text-lg px-8 py-4 bg-white/10 border-white/20 text-white hover:bg-white/20">
-              <Phone className="mr-2 h-5 w-5" />
-              Call Us: +971 4 XXX XXXX
-            </Button>
+        <div className="relative z-10 container mx-auto px-4 py-24">
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <div className="text-white">
+              <h1 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">
+                Fast & Secure Document <br />
+                <span className="text-secondary-glow">Courier Service</span> in UAE
+              </h1>
+              <p className="text-xl md:text-2xl mb-8 text-gray-200">
+                Professional document delivery across UAE. Same-day delivery, secure handling, 
+                and real-time tracking for your important documents.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4">
+                <Button variant="hero" size="lg" className="text-lg px-8 py-4">
+                  <Truck className="mr-2 h-5 w-5" />
+                  Book Delivery Now
+                </Button>
+                <Button variant="outline" size="lg" className="text-lg px-8 py-4 bg-white/10 border-white/20 text-white hover:bg-white/20">
+                  <Phone className="mr-2 h-5 w-5" />
+                  Call Us: +971 4 XXX XXXX
+                </Button>
+              </div>
+            </div>
+            
+            <div className="flex justify-center lg:justify-end">
+              <div className="w-full max-w-md">
+                <PriceQuoteForm />
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -155,8 +165,8 @@ const Index = () => {
               <p className="text-xl text-muted-foreground">Ready to deliver your documents? Get in touch today</p>
             </div>
             
-            <div className="grid md:grid-cols-2 gap-12">
-              <div className="space-y-8">
+            <div className="max-w-2xl mx-auto">
+              <div className="mx-auto space-y-8">
                 <div className="flex items-start space-x-4">
                   <div className="w-12 h-12 bg-primary rounded-lg flex items-center justify-center">
                     <Phone className="h-6 w-6 text-white" />
@@ -190,8 +200,6 @@ const Index = () => {
                   </div>
                 </div>
               </div>
-              
-              <PriceQuoteForm />
             </div>
           </div>
         </div>
