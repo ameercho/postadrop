@@ -1,69 +1,12 @@
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Truck, Clock, Shield, Phone, Mail, MapPin, Package, FileText, Users } from "lucide-react";
-import heroImage from "@/assets/hero-image.jpg";
-import { PriceQuoteForm } from "@/components/PriceQuoteForm";
+import { Clock, Shield, Phone, Mail, MapPin, Package, FileText, Truck } from "lucide-react";
+import PostaDropHero from "@/components/PostaDropHero";
 
 const Index = () => {
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="bg-gradient-subtle backdrop-blur-sm border-b">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center space-x-2">
-            <Package className="h-8 w-8 text-primary" />
-            <span className="text-2xl font-bold text-primary">PostaDrop</span>
-          </div>
-          <nav className="hidden md:flex space-x-6">
-            <a href="#services" className="text-foreground hover:text-primary transition-colors">Services</a>
-            <a href="#how-it-works" className="text-foreground hover:text-primary transition-colors">How It Works</a>
-            <a href="#contact" className="text-foreground hover:text-primary transition-colors">Contact</a>
-          </nav>
-          <Button variant="hero" size="lg">Get Quote</Button>
-        </div>
-      </header>
-
-      {/* Hero Section */}
-      <section className="relative overflow-hidden">
-        <div 
-          className="absolute inset-0 z-0"
-          style={{
-            backgroundImage: `linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.6)), url(${heroImage})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-          }}
-        />
-        <div className="relative z-10 container mx-auto px-4 py-24">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <div className="text-white">
-              <h1 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">
-                Fast & Secure Document <br />
-                <span className="text-secondary-glow">Courier Service</span> in UAE
-              </h1>
-              <p className="text-xl md:text-2xl mb-8 text-gray-200">
-                Professional document delivery across UAE. Same-day delivery, secure handling, 
-                and real-time tracking for your important documents.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4">
-                <Button variant="hero" size="lg" className="text-lg px-8 py-4">
-                  <Truck className="mr-2 h-5 w-5" />
-                  Book Delivery Now
-                </Button>
-                <Button variant="outline" size="lg" className="text-lg px-8 py-4 bg-white/10 border-white/20 text-white hover:bg-white/20">
-                  <Phone className="mr-2 h-5 w-5" />
-                  Call Us: +971 4 XXX XXXX
-                </Button>
-              </div>
-            </div>
-            
-            <div className="flex justify-center lg:justify-end">
-              <div className="w-full max-w-md">
-                <PriceQuoteForm />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* Animated Hero Section */}
+      <PostaDropHero />
 
       {/* Services Section */}
       <section id="services" className="py-20 bg-gradient-subtle">
