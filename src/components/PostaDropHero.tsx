@@ -112,7 +112,7 @@ const PostaDropHero: React.FC<PostaDropHeroProps> = ({
     {
       icon: <Truck className="w-6 h-6" />,
       title: "Fast Delivery",
-      description: "Same-day and next-day delivery options"
+      description: "2-5 days delivery options"
     },
     {
       icon: <Package className="w-6 h-6" />,

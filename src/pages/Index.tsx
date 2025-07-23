@@ -117,7 +117,7 @@ const Index = () => {
                   <div>
                     <h3 className="text-xl font-semibold mb-2">Call Us</h3>
                     <p className="text-muted-foreground">+971 4 XXX XXXX</p>
-                    <p className="text-muted-foreground">Available 24/7 for urgent deliveries</p>
+                    <p className="text-muted-foreground">Available for urgent deliveries</p>
                   </div>
                 </div>
                 
@@ -127,8 +127,8 @@ const Index = () => {
                   </div>
                   <div>
                     <h3 className="text-xl font-semibold mb-2">Email Us</h3>
-                    <p className="text-muted-foreground">info@postadrop.ae</p>
-                    <p className="text-muted-foreground">support@postadrop.ae</p>
+                    <p className="text-muted-foreground">info@postadrop.com</p>
+                    <p className="text-muted-foreground">support@postadrop.com</p>
                   </div>
                 </div>
                 
@@ -186,14 +186,14 @@ const Index = () => {
               <h4 className="text-lg font-semibold mb-4">Contact</h4>
               <ul className="space-y-2 text-gray-300">
                 <li>+971 4 XXX XXXX</li>
-                <li>info@postadrop.ae</li>
+                <li>info@postadrop.com</li>
                 <li>24/7 Support</li>
               </ul>
             </div>
           </div>
           
           <div className="border-t border-gray-600 mt-8 pt-8 text-center text-gray-300">
-            <p>&copy; 2024 PostaDrop. All rights reserved. Licensed document courier service in UAE.</p>
+            <p>&copy; 2024 PostaDrop. All rights reserved.</p>
           </div>
         </div>
       </footer>

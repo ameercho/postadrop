@@ -28,14 +28,14 @@ const PricingPakistan = () => {
   
   const priceData = {
     pakistan: {
-      express: { price: 150, days: "3-5 business days" },
-      standard: { price: 85, days: "7-10 business days" },
-      economy: { price: 45, days: "10-15 business days" }
+      express: { price: 140, days: "2-4 business days" },
+      standard: { price: 91, days: "3-6 business days" },
+      economy: { price: 70, days: "10-15 business days" }
     },
     india: {
-      express: { price: 120, days: "3-5 business days" },
-      standard: { price: 75, days: "7-10 business days" },
-      economy: { price: 35, days: "10-15 business days" }
+      express: { price: 140, days: "2-4 business days" },
+      standard: { price: 91, days: "3-6 business days" },
+      economy: { price: 70, days: "10-15 business days" }
     }
   };
 
@@ -144,7 +144,7 @@ const PricingPakistan = () => {
                       Send us your requirements via email
                     </p>
                     <Button variant="outline" size="lg">
-                      info@postadrop.ae
+                      info@postadrop.com
                     </Button>
                   </CardContent>
                 </Card>
