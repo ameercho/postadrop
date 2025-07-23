@@ -144,7 +144,7 @@ const PricingPakistan = () => {
                       Send us your requirements via email
                     </p>
                     <Button variant="outline" size="lg">
-                      info@postadrop.com
+                      contact@marsexpress.com
                     </Button>
                   </CardContent>
                 </Card>
