@@ -4,6 +4,10 @@ import { Button } from "@/components/ui/button";
 import { Truck, Package, Clock, Shield, ChevronDown, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useNavigate } from "react-router-dom";
+import dhlLogo from "@/assets/dhl-logo.jpg";
+import fedexLogo from "@/assets/fedex-logo.png";
+import aramexLogo from "@/assets/aramex-logo.jpg";
+import upsLogo from "@/assets/ups-logo.png";
 
 interface AnimatedTextCycleProps {
   words: string[];
@@ -108,26 +112,26 @@ const PostaDropHero: React.FC<PostaDropHeroProps> = ({
     { name: "India", slug: "india" }
   ];
 
-  const features = [
+  const partners = [
     {
-      icon: <Truck className="w-6 h-6" />,
-      title: "Fast Delivery",
-      description: "2-5 days delivery options"
+      name: "DHL",
+      logo: dhlLogo,
+      alt: "DHL Express delivery partner"
     },
     {
-      icon: <Package className="w-6 h-6" />,
-      title: "Secure Packaging",
-      description: "Professional packaging for all items"
+      name: "FEDEX",
+      logo: fedexLogo,
+      alt: "FedEx courier partner"
     },
     {
-      icon: <Clock className="w-6 h-6" />,
-      title: "Real-time Tracking",
-      description: "Track your package every step of the way"
+      name: "ARAMEX",
+      logo: aramexLogo,
+      alt: "Aramex shipping partner"
     },
     {
-      icon: <Shield className="w-6 h-6" />,
-      title: "Insured Delivery",
-      description: "Full insurance coverage on all shipments"
+      name: "UPS",
+      logo: upsLogo,
+      alt: "UPS logistics partner"
     }
   ];
 
@@ -315,29 +319,47 @@ const PostaDropHero: React.FC<PostaDropHeroProps> = ({
             </Button>
           </motion.div>
 
-          {/* Features Grid */}
+          {/* Business Network Partners */}
           <motion.div
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto"
+            className="max-w-4xl mx-auto"
             initial={{ y: 50, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 0.8, delay: 1 }}
           >
-            {features.map((feature, index) => (
-              <motion.div
-                key={index}
-                className="bg-card/50 backdrop-blur-sm rounded-lg p-6 border border-border hover:shadow-glow transition-all duration-300"
-                whileHover={{ y: -5, scale: 1.02 }}
-                initial={{ y: 30, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ duration: 0.5, delay: 1.2 + index * 0.1 }}
-              >
-                <div className="text-primary mb-4">
-                  {feature.icon}
-                </div>
-                <h3 className="font-semibold text-foreground mb-2">{feature.title}</h3>
-                <p className="text-sm text-muted-foreground">{feature.description}</p>
-              </motion.div>
-            ))}
+            <motion.h3
+              className="text-2xl font-semibold text-center text-foreground mb-8"
+              initial={{ y: 30, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ duration: 0.8, delay: 1.2 }}
+            >
+              Our Business Network Partners
+            </motion.h3>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 items-center">
+              {partners.map((partner, index) => (
+                <motion.div
+                  key={partner.name}
+                  className="flex items-center justify-center p-6 bg-card/30 backdrop-blur-sm rounded-lg border border-border hover:bg-card/50 transition-all duration-300"
+                  whileHover={{ y: -2, scale: 1.05 }}
+                  initial={{ y: 30, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ duration: 0.5, delay: 1.4 + index * 0.1 }}
+                >
+                  <img
+                    src={partner.logo}
+                    alt={partner.alt}
+                    className="max-h-12 w-auto object-contain filter brightness-0 dark:brightness-100 opacity-70 hover:opacity-100 transition-opacity"
+                  />
+                </motion.div>
+              ))}
+            </div>
+            <motion.p
+              className="text-center text-muted-foreground mt-6 text-sm"
+              initial={{ y: 30, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ duration: 0.8, delay: 1.6 }}
+            >
+              We leverage trusted global courier networks for reliable delivery services
+            </motion.p>
           </motion.div>
         </motion.div>
 
