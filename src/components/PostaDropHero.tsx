@@ -4,10 +4,10 @@ import { Button } from "@/components/ui/button";
 import { Truck, Package, Clock, Shield, ChevronDown, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useNavigate } from "react-router-dom";
-import dhlLogo from "@/assets/dhl-logo.jpg";
-import fedexLogo from "@/assets/fedex-logo.png";
-import aramexLogo from "@/assets/aramex-logo.jpg";
-import upsLogo from "@/assets/ups-logo.png";
+import dhlLogo from "@/assets/dhl-logo.svg";
+import fedexLogo from "@/assets/fedex-logo.svg";
+import aramexLogo from "@/assets/aramex-logo.svg";
+import upsLogo from "@/assets/ups-logo.svg";
 
 interface AnimatedTextCycleProps {
   words: string[];
