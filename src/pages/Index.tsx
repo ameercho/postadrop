@@ -1,6 +1,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Clock, Shield, Phone, Mail, MapPin, Package, FileText, Truck } from "lucide-react";
 import PostaDropHero from "@/components/PostaDropHero";
+import WhatsAppButton from "@/components/WhatsAppButton";
 
 const Index = () => {
   return (
@@ -187,7 +188,13 @@ const Index = () => {
               <ul className="space-y-2 text-gray-300">
                 <li>+971554948975</li>
                 <li>contact@marsexpress.com</li>
-                <li>Feel free to contact</li>
+                <li>
+                  <WhatsAppButton 
+                    size="sm" 
+                    className="mt-2"
+                    message="Hi! I'm interested in your courier services. Can you help me with shipping information?"
+                  />
+                </li>
               </ul>
             </div>
           </div>
@@ -197,6 +204,9 @@ const Index = () => {
           </div>
         </div>
       </footer>
+      
+      {/* Fixed WhatsApp Button */}
+      <WhatsAppButton variant="fixed" />
     </div>
   );
 };

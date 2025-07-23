@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Package, Phone, Mail } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import WhatsAppButton from "@/components/WhatsAppButton";
 
 const PricingPakistan = () => {
   const { country } = useParams();
@@ -128,9 +129,16 @@ const PricingPakistan = () => {
                     <p className="text-muted-foreground mb-4">
                       Speak with our experts for immediate booking
                     </p>
-                    <Button variant="outline" size="lg">
-                      +971554948975
-                    </Button>
+                    <div className="space-y-2">
+                      <Button variant="outline" size="lg">
+                        +971554948975
+                      </Button>
+                      <WhatsAppButton 
+                        size="lg" 
+                        className="w-full"
+                        message={`Hi! I need to ship documents from ${from} to ${countryName}. Can you help me with the process?`}
+                      />
+                    </div>
                   </CardContent>
                 </Card>
 
@@ -228,6 +236,9 @@ const PricingPakistan = () => {
           )}
         </div>
       </div>
+      
+      {/* Fixed WhatsApp Button */}
+      <WhatsAppButton variant="fixed" />
     </div>
   );
 };
