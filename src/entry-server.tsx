@@ -1,12 +1,12 @@
 import ReactDOMServer from 'react-dom/server';
-import { BrowserRouter } from 'react-router-dom';
+import { StaticRouter } from 'react-router-dom';
 import App from './App';
 
 export function render(url: string) {
   const html = ReactDOMServer.renderToString(
-    <BrowserRouter>
+    <StaticRouter location={url}>
       <App />
-    </BrowserRouter>
+    </StaticRouter>
   );
   
   return html;
