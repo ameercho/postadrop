@@ -105,7 +105,7 @@ const Index = () => {
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto">
             <div className="text-center mb-12">
-              <h2 className="text-4xl font-bold text-foreground mb-4">Contact PostaDrop</h2>
+              <h2 className="text-4xl font-bold text-foreground mb-4">Contact Us</h2>
               <p className="text-xl text-muted-foreground">Ready to deliver your documents? Get in touch today</p>
             </div>
             
@@ -117,7 +117,7 @@ const Index = () => {
                   </div>
                   <div>
                     <h3 className="text-xl font-semibold mb-2">Call Us</h3>
-                    <p className="text-muted-foreground">+971 4 XXX XXXX</p>
+                    <p className="text-muted-foreground">+971554948975</p>
                     <p className="text-muted-foreground">Available for urgent deliveries</p>
                   </div>
                 </div>
