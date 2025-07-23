@@ -129,7 +129,7 @@ const PricingPakistan = () => {
                       Speak with our experts for immediate booking
                     </p>
                     <Button variant="outline" size="lg">
-                      +971 4 XXX XXXX
+                      +971554948975
                     </Button>
                   </CardContent>
                 </Card>

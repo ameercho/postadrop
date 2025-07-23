@@ -185,9 +185,9 @@ const Index = () => {
             <div>
               <h4 className="text-lg font-semibold mb-4">Contact</h4>
               <ul className="space-y-2 text-gray-300">
-                <li>+971 4 XXX XXXX</li>
+                <li>+971554948975</li>
                 <li>contact@marsexpress.com</li>
-                <li>24/7 Support</li>
+                <li>Feel free to contact</li>
               </ul>
             </div>
           </div>
