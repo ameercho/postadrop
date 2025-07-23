@@ -347,7 +347,7 @@ const PostaDropHero: React.FC<PostaDropHeroProps> = ({
                   <img
                     src={partner.logo}
                     alt={partner.alt}
-                    className="max-h-12 w-auto object-contain filter brightness-0 dark:brightness-100 opacity-70 hover:opacity-100 transition-opacity"
+                    className="max-h-12 w-auto object-contain filter brightness-100 dark:brightness-100 opacity-70 hover:opacity-100 transition-opacity"
                   />
                 </motion.div>
               ))}
