@@ -30,12 +30,12 @@ const PricingPakistan = () => {
     pakistan: {
       express: { price: 140, days: "2-4 business days" },
       standard: { price: 91, days: "3-6 business days" },
-      economy: { price: 70, days: "10-15 business days" }
+      economy: { price: 70, days: "5-10 business days" }
     },
     india: {
       express: { price: 140, days: "2-4 business days" },
       standard: { price: 91, days: "3-6 business days" },
-      economy: { price: 70, days: "10-15 business days" }
+      economy: { price: 70, days: "5-10 business days" }
     }
   };
 
