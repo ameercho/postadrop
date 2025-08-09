@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Package, Phone, Mail } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import { supabase } from "@/integrations/supabase/client";
 
 const PricingPakistan = () => {
   const { country } = useParams();
@@ -17,9 +18,11 @@ const PricingPakistan = () => {
   const [showBookingForm, setShowBookingForm] = useState(false);
   const [bookingData, setBookingData] = useState({
     senderName: "",
+    senderEmail: "",
     senderPhone: "",
     pickupAddress: "",
     receiverName: "",
+    receiverEmail: "",
     receiverPhone: "",
     deliveryAddress: "",
     notes: ""
@@ -42,28 +45,59 @@ const PricingPakistan = () => {
 
   const prices = priceData[country as keyof typeof priceData] || priceData.pakistan;
 
-  const handleBookOrder = () => {
-    console.log("Booking Order:", {
-      from,
-      to: countryName,
-      ...bookingData
-    });
-    
-    toast({
-      title: "Order Booked Successfully!",
-      description: "We'll contact you within 2 hours to confirm pickup details.",
-    });
-    
-    setShowBookingForm(false);
-    setBookingData({
-      senderName: "",
-      senderPhone: "",
-      pickupAddress: "",
-      receiverName: "",
-      receiverPhone: "",
-      deliveryAddress: "",
-      notes: ""
-    });
+  const handleBookOrder = async () => {
+    try {
+      console.log("Processing booking:", bookingData);
+      
+      const emailData = {
+        service: "Standard", // This would come from selected service
+        price: "AED 91", // This would come from selected service
+        fromCity: from || "",
+        toCountry: countryName || "",
+        senderName: bookingData.senderName,
+        senderEmail: bookingData.senderEmail,
+        senderPhone: bookingData.senderPhone,
+        senderAddress: bookingData.pickupAddress,
+        receiverName: bookingData.receiverName,
+        receiverEmail: bookingData.receiverEmail,
+        receiverPhone: bookingData.receiverPhone,
+        receiverAddress: bookingData.deliveryAddress,
+      };
+
+      // Send confirmation emails
+      const response = await supabase.functions.invoke('send-booking-confirmation', {
+        body: emailData
+      });
+
+      if (response.error) {
+        throw response.error;
+      }
+
+      toast({
+        title: "Order Booked Successfully!",
+        description: "Confirmation emails have been sent. We'll contact you within 2 hours.",
+      });
+      
+      setShowBookingForm(false);
+      setBookingData({
+        senderName: "",
+        senderEmail: "",
+        senderPhone: "",
+        pickupAddress: "",
+        receiverName: "",
+        receiverEmail: "",
+        receiverPhone: "",
+        deliveryAddress: "",
+        notes: ""
+      });
+    } catch (error: any) {
+      console.error("Error booking order:", error);
+      toast({
+        title: "Booking Error",
+        description: "There was an issue processing your booking. Please try again or contact us directly.",
+        variant: "destructive",
+      });
+    }
   };
 
   return (
@@ -177,6 +211,12 @@ const PricingPakistan = () => {
                       onChange={(e) => setBookingData({...bookingData, senderName: e.target.value})}
                     />
                     <Input
+                      placeholder="Sender Email"
+                      type="email"
+                      value={bookingData.senderEmail}
+                      onChange={(e) => setBookingData({...bookingData, senderEmail: e.target.value})}
+                    />
+                    <Input
                       placeholder="Sender Phone"
                       value={bookingData.senderPhone}
                       onChange={(e) => setBookingData({...bookingData, senderPhone: e.target.value})}
@@ -194,6 +234,12 @@ const PricingPakistan = () => {
                       placeholder="Receiver Name"
                       value={bookingData.receiverName}
                       onChange={(e) => setBookingData({...bookingData, receiverName: e.target.value})}
+                    />
+                    <Input
+                      placeholder="Receiver Email"
+                      type="email"
+                      value={bookingData.receiverEmail}
+                      onChange={(e) => setBookingData({...bookingData, receiverEmail: e.target.value})}
                     />
                     <Input
                       placeholder="Receiver Phone"
@@ -226,7 +272,7 @@ const PricingPakistan = () => {
                     variant="hero" 
                     onClick={handleBookOrder}
                     className="flex-1"
-                    disabled={!bookingData.senderName || !bookingData.senderPhone || !bookingData.pickupAddress || !bookingData.receiverName || !bookingData.deliveryAddress}
+                    disabled={!bookingData.senderName || !bookingData.senderEmail || !bookingData.senderPhone || !bookingData.pickupAddress || !bookingData.receiverName || !bookingData.receiverEmail || !bookingData.deliveryAddress}
                   >
                     Book Order
                   </Button>
