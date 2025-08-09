@@ -35,7 +35,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Send confirmation email to sender
     const senderEmailResponse = await resend.emails.send({
-      from: "PostaDrop <noreply@postadrop.com>",
+      from: "Mars Express <info@cs.marsexpress.ae>",
       to: [bookingData.senderEmail],
       subject: "Booking Confirmation - PostaDrop International Shipping",
       html: `
@@ -81,7 +81,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Send notification email to PostaDrop team
     const adminEmailResponse = await resend.emails.send({
-      from: "PostaDrop <noreply@postadrop.com>",
+      from: "Mars Express <info@cs.marsexpress.ae>",
       to: ["admin@postadrop.com"],
       subject: `New Booking: ${bookingData.fromCity} to ${bookingData.toCountry}`,
       html: `
