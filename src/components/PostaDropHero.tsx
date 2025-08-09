@@ -332,7 +332,7 @@ const PostaDropHero: React.FC<PostaDropHeroProps> = ({
               animate={{ y: 0, opacity: 1 }}
               transition={{ duration: 0.8, delay: 1.2 }}
             >
-              Our Business Network Partners
+              Our Network of Global Partners
             </motion.h3>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8 items-center">
               {partners.map((partner, index) => (
