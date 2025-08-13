@@ -1,0 +1,59 @@
+#!/usr/bin/env node
+/**
+ * Simple prerender script for SPA routing
+ * - Copies the built dist/index.html into route-specific index.html files
+ * - Ensures subdirectories exist before writing files
+ *
+ * IMPORTANT: When adding new pages or blog posts, include their routes below.
+ * Example:
+ *   routes.push('/about')
+ *   routes.push('/blog/your-article-slug')
+ */
+
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import path from 'node:path';
+
+const distDir = path.resolve('dist');
+const templatePath = path.join(distDir, 'index.html');
+
+// Define the concrete routes to prerender.
+// Keep this list in sync with src/App.tsx and any new pages/blogs you add.
+const routes = [
+  '/',
+  // Pricing dynamic route (add more countries as needed)
+  '/pricing/pakistan',
+  '/pricing/india',
+  // Add new static pages or blog routes here, e.g.:
+  // '/about',
+  // '/blog',
+  // '/blog/how-to-ship-documents-to-pakistan',
+];
+
+function ensureDir(dirPath) {
+  mkdirSync(dirPath, { recursive: true });
+}
+
+function routeToOutputPath(route) {
+  if (route === '/' || route === '') {
+    // Root index.html already exists after client build; still overwrite to keep consistent.
+    return path.join(distDir, 'index.html');
+  }
+  const segments = route.replace(/^\//, ''); // remove leading slash
+  return path.join(distDir, segments, 'index.html');
+}
+
+function main() {
+  const html = readFileSync(templatePath, 'utf-8');
+
+  for (const route of routes) {
+    const outPath = routeToOutputPath(route);
+    const outDir = path.dirname(outPath);
+    ensureDir(outDir);
+    writeFileSync(outPath, html, 'utf-8');
+    console.log(`Prerendered: ${route} -> ${path.relative(process.cwd(), outPath)}`);
+  }
+
+  console.log('Prerender complete.');
+}
+
+main();
