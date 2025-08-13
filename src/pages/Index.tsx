@@ -30,7 +30,7 @@ const Index = () => {
               <CardContent>
                 <CardDescription className="text-base leading-relaxed">
                   Professional handling of legal documents, contracts, certificates, and business papers 
-                  with same-day or next-day delivery options.
+                  with relaiable delivery options.
                 </CardDescription>
               </CardContent>
             </Card>
@@ -44,7 +44,7 @@ const Index = () => {
               </CardHeader>
               <CardContent>
                 <CardDescription className="text-base leading-relaxed">
-                  Urgent document delivery within 2-4 hours across Dubai, Abu Dhabi, Sharjah, 
+                  Urgent document delivery from Dubai, Abu Dhabi, Sharjah, 
                   and other Emirates with real-time tracking.
                 </CardDescription>
               </CardContent>
@@ -118,7 +118,7 @@ const Index = () => {
                   <div>
                     <h3 className="text-xl font-semibold mb-2">Call Us</h3>
                     <p className="text-muted-foreground">+971554948975</p>
-                    <p className="text-muted-foreground">Available for urgent deliveries</p>
+                    <p className="text-muted-foreground">Available between 9am to 6pm for call inquiries</p>
                   </div>
                 </div>
                 
@@ -187,6 +187,7 @@ const Index = () => {
               <h4 className="text-lg font-semibold mb-4">Contact</h4>
               <ul className="space-y-2 text-gray-300">
                 <li>+971554948975</li>
+                <li>Between 9am to 6pm for call inquiries</li>
                 <li>contact@marsexpress.com</li>
                 <li>
                   <WhatsAppButton 

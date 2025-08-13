@@ -161,7 +161,7 @@ const PricingPakistan = () => {
                   </CardHeader>
                   <CardContent className="text-center">
                     <p className="text-muted-foreground mb-4">
-                      Speak with our experts for immediate booking
+                      Speak with our experts for immediate booking between 9am to 6pm
                     </p>
                     <div className="space-y-2">
                       <Button variant="outline" size="lg">
