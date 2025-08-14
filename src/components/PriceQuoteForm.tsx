@@ -31,7 +31,7 @@ export const PriceQuoteForm = () => {
       <CardHeader>
         <CardTitle className="text-2xl">Get International Shipping Quote</CardTitle>
         <CardDescription>
-          Send documents from UAE to Pakistan and India
+          Send documents from UAE to All over the world
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">

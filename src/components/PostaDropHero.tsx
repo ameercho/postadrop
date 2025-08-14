@@ -88,7 +88,7 @@ interface PostaDropHeroProps {
 const PostaDropHero: React.FC<PostaDropHeroProps> = ({
   companyName = "PostaDrop",
   headline = "Courier Service",
-  subtext = "Professional document delivery across UAE. Same-day delivery, secure handling, and real-time tracking for your important documents.",
+  subtext = "Professional document delivery across UAE. Fast delivery, secure handling, and real-time tracking for your important documents.",
   className,
 }) => {
   const { scrollY } = useScroll();
