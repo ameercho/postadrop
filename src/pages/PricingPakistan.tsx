@@ -16,6 +16,11 @@ const PricingPakistan = () => {
   const { from } = location.state || {};
   
   const [showBookingForm, setShowBookingForm] = useState(false);
+  const [selectedService, setSelectedService] = useState<{
+    name: string;
+    price: number;
+    days: string;
+  } | null>(null);
   const [bookingData, setBookingData] = useState({
     senderName: "",
     senderEmail: "",
@@ -45,13 +50,31 @@ const PricingPakistan = () => {
 
   const prices = priceData[country as keyof typeof priceData] || priceData.pakistan;
 
+  const handleSelectService = (serviceName: string, serviceDetails: { price: number; days: string }) => {
+    setSelectedService({
+      name: serviceName,
+      price: serviceDetails.price,
+      days: serviceDetails.days
+    });
+    setShowBookingForm(true);
+  };
+
   const handleBookOrder = async () => {
+    if (!selectedService) {
+      toast({
+        title: "Service Selection Required",
+        description: "Please select a service before booking.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     try {
-      console.log("Processing booking:", bookingData);
+      console.log("Processing booking:", bookingData, selectedService);
       
       const emailData = {
-        service: "Standard", // This would come from selected service
-        price: "AED 91", // This would come from selected service
+        service: selectedService.name.charAt(0).toUpperCase() + selectedService.name.slice(1),
+        price: `AED ${selectedService.price}`,
         fromCity: from || "",
         toCountry: countryName || "",
         senderName: bookingData.senderName,
@@ -143,7 +166,7 @@ const PricingPakistan = () => {
                       <Button 
                         variant="hero" 
                         className="w-full"
-                        onClick={() => setShowBookingForm(true)}
+                        onClick={() => handleSelectService(service, details)}
                       >
                         Select {service.charAt(0).toUpperCase() + service.slice(1)}
                       </Button>
