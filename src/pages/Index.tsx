@@ -1,5 +1,6 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Clock, Shield, Phone, Mail, MapPin, Package, FileText, Truck } from "lucide-react";
+import { Link } from "react-router-dom";
 import PostaDropHero from "@/components/PostaDropHero";
 import WhatsAppButton from "@/components/WhatsAppButton";
 
@@ -128,7 +129,7 @@ const Index = () => {
                   </div>
                   <div>
                     <h3 className="text-xl font-semibold mb-2">Email Us</h3>
-                    <p className="text-muted-foreground">contact@marsexpress.com</p>
+                    <p className="text-muted-foreground"><a href="mailto:info@postadrop.com">info@postadrop.com</a></p>
                     
                   </div>
                 </div>
@@ -188,7 +189,7 @@ const Index = () => {
               <ul className="space-y-2 text-gray-300">
                 <li>+971554948975</li>
                 <li>Between 9am to 6pm for call inquiries</li>
-                <li>contact@marsexpress.com</li>
+                <li><a href="mailto:info@postadrop.com">info@postadrop.com</a></li>
                 <li>
                   <WhatsAppButton 
                     size="sm" 
@@ -201,7 +202,7 @@ const Index = () => {
           </div>
           
           <div className="border-t border-gray-600 mt-8 pt-8 text-center text-gray-300">
-            <p>&copy; 2025 PostaDrop owned by <a href="https://www.marsexpress.ae">Mars Express</a>. All rights reserved.</p>
+            <p>&copy; 2025 PostaDrop. All rights reserved. <Link to="/privacy" className="underline ml-2">Privacy Policy</Link> <Link to="/terms" className="underline ml-2">Terms</Link></p>
           </div>
         </div>
       </footer>

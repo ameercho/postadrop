@@ -6,7 +6,7 @@ const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
 const ALLOWED_ORIGINS = ["https://postadrop.com", "https://www.postadrop.com", "http://localhost:8080"];
-const FROM = "Mars Express <info@cs.marsexpress.ae>";
+const FROM = "PostaDrop <info@postadrop.com>";
 const ADMIN_EMAIL = "admin@postadrop.com";
 const MAX_PER_HOUR = 3;
 

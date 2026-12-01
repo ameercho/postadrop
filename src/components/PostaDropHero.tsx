@@ -116,22 +116,22 @@ const PostaDropHero: React.FC<PostaDropHeroProps> = ({
     {
       name: "DHL",
       logo: dhlLogo,
-      alt: "DHL Express delivery partner"
+      alt: "DHL logo"
     },
     {
       name: "FEDEX",
       logo: fedexLogo,
-      alt: "FedEx courier partner"
+      alt: "FedEx logo"
     },
     {
       name: "ARAMEX",
       logo: aramexLogo,
-      alt: "Aramex shipping partner"
+      alt: "Aramex logo"
     },
     {
       name: "UPS",
       logo: upsLogo,
-      alt: "UPS logistics partner"
+      alt: "UPS logo"
     }
   ];
 
@@ -332,7 +332,7 @@ const PostaDropHero: React.FC<PostaDropHeroProps> = ({
               animate={{ y: 0, opacity: 1 }}
               transition={{ duration: 0.8, delay: 1.2 }}
             >
-              Our Network of Global Partners
+              Carriers We Ship With
             </motion.h3>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8 items-center">
               {partners.map((partner, index) => (
@@ -358,7 +358,7 @@ const PostaDropHero: React.FC<PostaDropHeroProps> = ({
               animate={{ y: 0, opacity: 1 }}
               transition={{ duration: 0.8, delay: 1.6 }}
             >
-              We leverage trusted global courier networks for reliable delivery services
+              Your documents travel with these established carriers. Logos are trademarks of their owners. PostaDrop is an independent shipping service and is not affiliated with or endorsed by them.
             </motion.p>
           </motion.div>
         </motion.div>
