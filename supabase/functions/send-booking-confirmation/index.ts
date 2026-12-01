@@ -1,152 +1,129 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
 import { Resend } from "npm:resend@2.0.0";
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
+const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+const ALLOWED_ORIGINS = ["https://postadrop.com", "https://www.postadrop.com", "http://localhost:8080"];
+const FROM = "Mars Express <info@cs.marsexpress.ae>";
+const ADMIN_EMAIL = "admin@postadrop.com";
+const MAX_PER_HOUR = 3;
+
+// Server is the source of truth for prices. Keep in sync with src/pages/PricingPakistan.tsx (display only).
+const PRICES: Record<string, Record<string, number>> = {
+  pakistan: { express: 140, standard: 91, economy: 70 },
+  india: { express: 140, standard: 91, economy: 70 },
 };
+const CITIES = ["Dubai", "Abu Dhabi", "Sharjah", "Ajman", "Fujairah", "Ras Al Khaimah", "Umm Al Quwain"];
 
-interface BookingData {
-  service: string;
-  price: string;
-  fromCity: string;
-  toCountry: string;
-  senderName: string;
-  senderEmail: string;
-  senderPhone: string;
-  senderAddress: string;
-  receiverName: string;
-  receiverEmail: string;
-  receiverPhone: string;
-  receiverAddress: string;
+const esc = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const PHONE_RE = /^\+?[0-9\s\-()]{7,20}$/;
+
+const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+
+function parse(body: any) {
+  const d = {
+    service: str(body?.service, 20).toLowerCase(),
+    toCountry: str(body?.toCountry, 20).toLowerCase(),
+    fromCity: str(body?.fromCity, 40),
+    senderName: str(body?.senderName, 100),
+    senderEmail: str(body?.senderEmail, 254).toLowerCase(),
+    senderPhone: str(body?.senderPhone, 20),
+    senderAddress: str(body?.senderAddress, 500),
+    receiverName: str(body?.receiverName, 100),
+    receiverEmail: str(body?.receiverEmail, 254).toLowerCase(),
+    receiverPhone: str(body?.receiverPhone, 20),
+    receiverAddress: str(body?.receiverAddress, 500),
+    notes: str(body?.notes, 1000),
+  };
+  const price = PRICES[d.toCountry]?.[d.service];
+  if (!price) return { error: "Invalid service or country" };
+  if (!CITIES.includes(d.fromCity)) return { error: "Invalid city" };
+  for (const k of ["senderName", "senderAddress", "receiverName", "receiverAddress"] as const)
+    if (!d[k]) return { error: `Missing ${k}` };
+  if (!EMAIL_RE.test(d.senderEmail)) return { error: "Invalid sender email" };
+  if (d.receiverEmail && !EMAIL_RE.test(d.receiverEmail)) return { error: "Invalid receiver email" };
+  if (!PHONE_RE.test(d.senderPhone) || !PHONE_RE.test(d.receiverPhone)) return { error: "Invalid phone" };
+  return { d, price };
 }
 
-const handler = async (req: Request): Promise<Response> => {
-  // Handle CORS preflight requests
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
+const row = (label: string, v: string) => `<p><strong>${label}:</strong> ${esc(v) || "-"}</p>`;
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+serve(async (req: Request): Promise<Response> => {
+  const origin = req.headers.get("origin") ?? "";
+  const cors = {
+    "Access-Control-Allow-Origin": ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0],
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Vary": "Origin",
+  };
+  const json = (status: number, body: unknown) =>
+    new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", ...cors } });
+
+  if (req.method === "OPTIONS") return new Response(null, { headers: cors });
+  if (req.method !== "POST") return json(405, { success: false, error: "Method not allowed" });
+  if (!ALLOWED_ORIGINS.includes(origin)) return json(403, { success: false, error: "Forbidden" });
+
+  let body: any;
+  try { body = await req.json(); } catch { return json(400, { success: false, error: "Invalid JSON" }); }
+
+  // Honeypot: real users never fill this hidden field. Pretend success so bots move on.
+  if (body?.website) return json(200, { success: true });
+
+  const parsed = parse(body);
+  if ("error" in parsed) return json(400, { success: false, error: parsed.error });
+  const { d, price } = parsed;
+
+  // Limit abuse: same sender email can book at most MAX_PER_HOUR times per hour.
+  const since = new Date(Date.now() - 3600_000).toISOString();
+  const { count } = await db.from("bookings").select("id", { count: "exact", head: true })
+    .eq("sender_email", d.senderEmail).gte("created_at", since);
+  if ((count ?? 0) >= MAX_PER_HOUR) return json(429, { success: false, error: "Too many bookings, try later" });
+
+  // Save first: the booking must never exist only as an email.
+  const { data: booking, error: dbError } = await db.from("bookings").insert({
+    service: d.service, price_aed: price, from_city: d.fromCity, to_country: d.toCountry,
+    sender_name: d.senderName, sender_email: d.senderEmail, sender_phone: d.senderPhone, sender_address: d.senderAddress,
+    receiver_name: d.receiverName, receiver_email: d.receiverEmail || null, receiver_phone: d.receiverPhone,
+    receiver_address: d.receiverAddress, notes: d.notes || null,
+  }).select("id").single();
+  if (dbError || !booking) {
+    console.error("booking insert failed:", dbError?.message);
+    return json(500, { success: false, error: "Could not save booking" });
   }
 
-  try {
-    const bookingData: BookingData = await req.json();
-    console.log("Processing booking confirmation email:", bookingData);
+  const ref = booking.id.slice(0, 8);
+  const route = `${d.fromCity} to ${cap(d.toCountry)}`;
+  const details = `${row("Service", cap(d.service))}${row("Price", `AED ${price}`)}${row("Route", route)}`;
+  const people = (internal: boolean) => `
+    <h3>Sender</h3>${row("Name", d.senderName)}${internal ? row("Email", d.senderEmail) : ""}${row("Phone", d.senderPhone)}${row("Address", d.senderAddress)}
+    <h3>Receiver</h3>${row("Name", d.receiverName)}${internal ? row("Email", d.receiverEmail) : ""}${row("Phone", d.receiverPhone)}${row("Address", d.receiverAddress)}
+    ${internal && d.notes ? row("Notes", d.notes) : ""}`;
 
-    // Send confirmation email to sender
-    const senderEmailResponse = await resend.emails.send({
-      from: "Mars Express <info@cs.marsexpress.ae>",
-      to: [bookingData.senderEmail],
-      subject: "Booking Confirmation - PostaDrop International Shipping",
-      html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-          <h1 style="color: #2563eb;">Booking Confirmation</h1>
-          <p>Dear ${bookingData.senderName},</p>
-          
-          <p>Thank you for choosing PostaDrop for your international shipping needs. Your booking has been confirmed!</p>
-          
-          <div style="background-color: #f3f4f6; padding: 20px; border-radius: 8px; margin: 20px 0;">
-            <h2 style="color: #374151; margin-top: 0;">Booking Details</h2>
-            <p><strong>Service:</strong> ${bookingData.service}</p>
-            <p><strong>Price:</strong> ${bookingData.price}</p>
-            <p><strong>Route:</strong> ${bookingData.fromCity} to ${bookingData.toCountry}</p>
-          </div>
-          
-          <div style="background-color: #f9fafb; padding: 15px; border-radius: 8px; margin: 20px 0;">
-            <h3 style="color: #374151; margin-top: 0;">Sender Information</h3>
-            <p><strong>Name:</strong> ${bookingData.senderName}</p>
-            <p><strong>Phone:</strong> ${bookingData.senderPhone}</p>
-            <p><strong>Address:</strong> ${bookingData.senderAddress}</p>
-          </div>
-          
-          <div style="background-color: #f9fafb; padding: 15px; border-radius: 8px; margin: 20px 0;">
-            <h3 style="color: #374151; margin-top: 0;">Receiver Information</h3>
-            <p><strong>Name:</strong> ${bookingData.receiverName}</p>
-            <p><strong>Phone:</strong> ${bookingData.receiverPhone}</p>
-            <p><strong>Address:</strong> ${bookingData.receiverAddress}</p>
-          </div>
-          
-          <p>Our team will contact you shortly to arrange pickup and provide tracking information.</p>
-          
-          <p>For any questions, please contact us:</p>
-          <ul>
-            <li>WhatsApp: <a href="https://wa.me/971554948975">+971 55 494 8975</a></li>
-            <li>Email: info@postadrop.com</li>
-          </ul>
-          
-          <p>Best regards,<br>The PostaDrop Team</p>
-        </div>
-      `,
-    });
+  const [admin] = await Promise.allSettled([
+    resend.emails.send({
+      from: FROM, to: [ADMIN_EMAIL], reply_to: d.senderEmail,
+      subject: `New Booking: ${route} (${ref})`,
+      html: `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto"><h1>New Booking</h1>${details}${people(true)}</div>`,
+    }),
+    resend.emails.send({
+      from: FROM, to: [d.senderEmail],
+      subject: "Booking received - PostaDrop International Shipping",
+      html: `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto">
+        <h1 style="color:#2563eb">Booking received</h1>
+        <p>Dear ${esc(d.senderName)}, thank you for choosing PostaDrop. Our team will contact you shortly to confirm pickup.</p>
+        <p>Reference: ${ref}</p>${details}${people(false)}
+        <p>Questions? WhatsApp <a href="https://wa.me/971554948975">+971 55 494 8975</a></p>
+        <p>The PostaDrop Team</p></div>`,
+    }),
+  ]);
+  const adminOk = admin.status === "fulfilled" && !admin.value.error;
+  await db.from("bookings").update({ email_status: adminOk ? "sent" : "failed" }).eq("id", booking.id);
+  if (!adminOk) console.error("admin email failed for booking", booking.id);
 
-    // Send notification email to PostaDrop team
-    const adminEmailResponse = await resend.emails.send({
-      from: "Mars Express <info@cs.marsexpress.ae>",
-      to: ["admin@postadrop.com"],
-      subject: `New Booking: ${bookingData.fromCity} to ${bookingData.toCountry}`,
-      html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-          <h1 style="color: #dc2626;">New Booking Alert</h1>
-          
-          <div style="background-color: #fef2f2; padding: 20px; border-radius: 8px; margin: 20px 0;">
-            <h2 style="color: #374151; margin-top: 0;">Booking Details</h2>
-            <p><strong>Service:</strong> ${bookingData.service}</p>
-            <p><strong>Price:</strong> ${bookingData.price}</p>
-            <p><strong>Route:</strong> ${bookingData.fromCity} to ${bookingData.toCountry}</p>
-          </div>
-          
-          <div style="background-color: #f9fafb; padding: 15px; border-radius: 8px; margin: 20px 0;">
-            <h3 style="color: #374151; margin-top: 0;">Sender Information</h3>
-            <p><strong>Name:</strong> ${bookingData.senderName}</p>
-            <p><strong>Email:</strong> ${bookingData.senderEmail}</p>
-            <p><strong>Phone:</strong> ${bookingData.senderPhone}</p>
-            <p><strong>Address:</strong> ${bookingData.senderAddress}</p>
-          </div>
-          
-          <div style="background-color: #f9fafb; padding: 15px; border-radius: 8px; margin: 20px 0;">
-            <h3 style="color: #374151; margin-top: 0;">Receiver Information</h3>
-            <p><strong>Name:</strong> ${bookingData.receiverName}</p>
-            <p><strong>Email:</strong> ${bookingData.receiverEmail}</p>
-            <p><strong>Phone:</strong> ${bookingData.receiverPhone}</p>
-            <p><strong>Address:</strong> ${bookingData.receiverAddress}</p>
-          </div>
-          
-          <p><strong>Action Required:</strong> Contact the sender to arrange pickup and provide tracking information.</p>
-        </div>
-      `,
-    });
-
-    console.log("Emails sent successfully:", { senderEmailResponse, adminEmailResponse });
-
-    return new Response(
-      JSON.stringify({ 
-        success: true, 
-        message: "Booking confirmation emails sent successfully" 
-      }),
-      {
-        status: 200,
-        headers: {
-          "Content-Type": "application/json",
-          ...corsHeaders,
-        },
-      }
-    );
-  } catch (error: any) {
-    console.error("Error in send-booking-confirmation function:", error);
-    return new Response(
-      JSON.stringify({ 
-        success: false, 
-        error: error.message 
-      }),
-      {
-        status: 500,
-        headers: { 
-          "Content-Type": "application/json", 
-          ...corsHeaders 
-        },
-      }
-    );
-  }
-};
-
-serve(handler);
+  // The booking is saved either way, so the customer sees success.
+  return json(200, { success: true, reference: ref });
+});

@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { useLocation, useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import NotFound from "./NotFound";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -11,9 +12,10 @@ import { supabase } from "@/integrations/supabase/client";
 
 const PricingPakistan = () => {
   const { country } = useParams();
-  const location = useLocation();
+  const [searchParams] = useSearchParams();
   const { toast } = useToast();
-  const { from } = location.state || {};
+  const from = searchParams.get("from") ?? "";
+  const [submitting, setSubmitting] = useState(false);
   
   const [showBookingForm, setShowBookingForm] = useState(false);
   const [selectedService, setSelectedService] = useState<{
@@ -30,10 +32,9 @@ const PricingPakistan = () => {
     receiverEmail: "",
     receiverPhone: "",
     deliveryAddress: "",
-    notes: ""
+    notes: "",
+    website: "" // honeypot, hidden from users
   });
-
-  const countryName = country?.charAt(0).toUpperCase() + country?.slice(1);
   
   const priceData = {
     pakistan: {
@@ -48,7 +49,22 @@ const PricingPakistan = () => {
     }
   };
 
-  const prices = priceData[country as keyof typeof priceData] || priceData.pakistan;
+  const valid = country === "pakistan" || country === "india";
+  useEffect(() => {
+    if (!valid) return;
+    const name = country!.charAt(0).toUpperCase() + country!.slice(1);
+    document.title = `Send Documents from UAE to ${name} | PostaDrop`;
+    document.querySelector('link[rel="canonical"]')?.setAttribute("href", `https://postadrop.com/pricing/${country}`);
+  }, [country, valid]);
+  if (!valid) return <NotFound />;
+  const countryName = country!.charAt(0).toUpperCase() + country!.slice(1);
+  const prices = priceData[country as "pakistan" | "india"];
+  const emailOk = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+  const phoneOk = (p: string) => /^\+?[0-9\s\-()]{7,20}$/.test(p);
+  const formValid =
+    bookingData.senderName && bookingData.pickupAddress && bookingData.receiverName && bookingData.deliveryAddress &&
+    emailOk(bookingData.senderEmail) && phoneOk(bookingData.senderPhone) && phoneOk(bookingData.receiverPhone) &&
+    (!bookingData.receiverEmail || emailOk(bookingData.receiverEmail));
 
   const handleSelectService = (serviceName: string, serviceDetails: { price: number; days: string }) => {
     setSelectedService({
@@ -69,36 +85,33 @@ const PricingPakistan = () => {
       return;
     }
 
+    setSubmitting(true);
     try {
-      console.log("Processing booking:", bookingData, selectedService);
-      
-      const emailData = {
-        service: selectedService.name.charAt(0).toUpperCase() + selectedService.name.slice(1),
-        price: `AED ${selectedService.price}`,
-        fromCity: from || "",
-        toCountry: countryName || "",
-        senderName: bookingData.senderName,
-        senderEmail: bookingData.senderEmail,
-        senderPhone: bookingData.senderPhone,
-        senderAddress: bookingData.pickupAddress,
-        receiverName: bookingData.receiverName,
-        receiverEmail: bookingData.receiverEmail,
-        receiverPhone: bookingData.receiverPhone,
-        receiverAddress: bookingData.deliveryAddress,
-      };
-
-      // Send confirmation emails
       const response = await supabase.functions.invoke('send-booking-confirmation', {
-        body: emailData
+        body: {
+          service: selectedService.name,
+          toCountry: country,
+          fromCity: from,
+          senderName: bookingData.senderName,
+          senderEmail: bookingData.senderEmail,
+          senderPhone: bookingData.senderPhone,
+          senderAddress: bookingData.pickupAddress,
+          receiverName: bookingData.receiverName,
+          receiverEmail: bookingData.receiverEmail,
+          receiverPhone: bookingData.receiverPhone,
+          receiverAddress: bookingData.deliveryAddress,
+          notes: bookingData.notes,
+          website: bookingData.website,
+        }
       });
 
-      if (response.error) {
-        throw response.error;
+      if (response.error || !response.data?.success) {
+        throw response.error ?? new Error(response.data?.error);
       }
 
       toast({
         title: "Order Booked Successfully!",
-        description: "Confirmation emails have been sent. We'll contact you within 2 hours.",
+        description: `Reference ${response.data.reference}. We'll contact you within 2 hours.`,
       });
       
       setShowBookingForm(false);
@@ -111,15 +124,17 @@ const PricingPakistan = () => {
         receiverEmail: "",
         receiverPhone: "",
         deliveryAddress: "",
-        notes: ""
+        notes: "",
+        website: ""
       });
     } catch (error: any) {
-      console.error("Error booking order:", error);
       toast({
         title: "Booking Error",
         description: "There was an issue processing your booking. Please try again or contact us directly.",
         variant: "destructive",
       });
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -132,8 +147,8 @@ const PricingPakistan = () => {
             <Package className="h-8 w-8 text-primary" />
             <span className="text-2xl font-bold text-primary">PostaDrop</span>
           </div>
-          <Button variant="outline" onClick={() => window.history.back()}>
-            Back to Home
+          <Button variant="outline" asChild>
+            <Link to="/">Back to Home</Link>
           </Button>
         </div>
       </header>
@@ -145,7 +160,7 @@ const PricingPakistan = () => {
               Document Shipping to {countryName}
             </h1>
             <p className="text-xl text-muted-foreground">
-              From {from} to {countryName}
+              {from ? `From ${from} to ${countryName}` : `From the UAE to ${countryName}`}
             </p>
           </div>
 
@@ -229,23 +244,23 @@ const PricingPakistan = () => {
                   <div className="space-y-4">
                     <h3 className="text-lg font-semibold">Sender Details</h3>
                     <Input
-                      placeholder="Sender Name"
+                      placeholder="Sender Name" aria-label="Sender name" autoComplete="name"
                       value={bookingData.senderName}
                       onChange={(e) => setBookingData({...bookingData, senderName: e.target.value})}
                     />
                     <Input
-                      placeholder="Sender Email"
+                      placeholder="Sender Email" aria-label="Sender email" autoComplete="email"
                       type="email"
                       value={bookingData.senderEmail}
                       onChange={(e) => setBookingData({...bookingData, senderEmail: e.target.value})}
                     />
                     <Input
-                      placeholder="Sender Phone"
+                      placeholder="Sender Phone" aria-label="Sender phone" type="tel" autoComplete="tel"
                       value={bookingData.senderPhone}
                       onChange={(e) => setBookingData({...bookingData, senderPhone: e.target.value})}
                     />
                     <Textarea
-                      placeholder="Pickup Address"
+                      placeholder="Pickup Address" aria-label="Pickup address"
                       value={bookingData.pickupAddress}
                       onChange={(e) => setBookingData({...bookingData, pickupAddress: e.target.value})}
                     />
@@ -254,31 +269,36 @@ const PricingPakistan = () => {
                   <div className="space-y-4">
                     <h3 className="text-lg font-semibold">Receiver Details</h3>
                     <Input
-                      placeholder="Receiver Name"
+                      placeholder="Receiver Name" aria-label="Receiver name"
                       value={bookingData.receiverName}
                       onChange={(e) => setBookingData({...bookingData, receiverName: e.target.value})}
                     />
                     <Input
-                      placeholder="Receiver Email"
+                      placeholder="Receiver Email (optional)" aria-label="Receiver email"
                       type="email"
                       value={bookingData.receiverEmail}
                       onChange={(e) => setBookingData({...bookingData, receiverEmail: e.target.value})}
                     />
                     <Input
-                      placeholder="Receiver Phone"
+                      placeholder="Receiver Phone" aria-label="Receiver phone" type="tel"
                       value={bookingData.receiverPhone}
                       onChange={(e) => setBookingData({...bookingData, receiverPhone: e.target.value})}
                     />
                     <Textarea
-                      placeholder="Delivery Address"
+                      placeholder="Delivery Address" aria-label="Delivery address"
                       value={bookingData.deliveryAddress}
                       onChange={(e) => setBookingData({...bookingData, deliveryAddress: e.target.value})}
                     />
                   </div>
                 </div>
 
+                <input
+                  type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true"
+                  className="hidden" value={bookingData.website}
+                  onChange={(e) => setBookingData({...bookingData, website: e.target.value})}
+                />
                 <Textarea
-                  placeholder="Additional Notes (Optional)"
+                  placeholder="Additional Notes (Optional)" aria-label="Additional notes"
                   value={bookingData.notes}
                   onChange={(e) => setBookingData({...bookingData, notes: e.target.value})}
                 />
@@ -295,7 +315,7 @@ const PricingPakistan = () => {
                     variant="hero" 
                     onClick={handleBookOrder}
                     className="flex-1"
-                    disabled={!bookingData.senderName || !bookingData.senderEmail || !bookingData.senderPhone || !bookingData.pickupAddress || !bookingData.receiverName || !bookingData.receiverEmail || !bookingData.deliveryAddress}
+                    disabled={!formValid || submitting}
                   >
                     Book Order
                   </Button>
