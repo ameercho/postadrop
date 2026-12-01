@@ -1,1 +1,6 @@
-project_id = "bvjhgdsxbkicjcjahpfa"
+project_id = "gchdfjscdeyapmuemxva"
+
+# Publishable keys (sb_publishable_...) are not JWTs, so the gateway JWT check must be off.
+# The function validates input, origin and rate limits itself.
+[functions.send-booking-confirmation]
+verify_jwt = false
